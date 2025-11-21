@@ -1,0 +1,63 @@
+---
+- name: Actualizar cache de apt
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Instalar Nginx
+  apt:
+    name: nginx
+    state: present
+
+- name: Crear directorio para sitio web
+  file:
+    path: /var/www/dataexplorer
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: Crear página de inicio
+  template:
+    src: index.html.j2
+    dest: /var/www/dataexplorer/index.html
+    owner: www-data
+    group: www-data
+    mode: '0644'
+
+- name: Configurar sitio Nginx
+  template:
+    src: nginx-site.conf.j2
+    dest: /etc/nginx/sites-available/dataexplorer
+    owner: root
+    group: root
+    mode: '0644'
+  notify: restart nginx
+
+- name: Habilitar sitio
+  file:
+    src: /etc/nginx/sites-available/dataexplorer
+    dest: /etc/nginx/sites-enabled/dataexplorer
+    state: link
+  notify: restart nginx
+
+- name: Deshabilitar sitio default
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: restart nginx
+
+- name: Configurar stub_status para Nginx
+  template:
+    src: nginx-stub-status.conf.j2
+    dest: /etc/nginx/conf.d/stub_status.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: restart nginx
+
+- name: Asegurar que Nginx está iniciado
+  service:
+    name: nginx
+    state: started
+    enabled: yes

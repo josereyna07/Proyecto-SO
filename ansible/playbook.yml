@@ -1,0 +1,14 @@
+---
+- name: Configurar Servidor Web con Nginx
+  hosts: webserver
+  become: true
+  roles:
+    - nginx
+    - node_exporter
+
+- name: Configurar Servidor de Monitoreo
+  hosts: monitoring
+  become: true
+  roles:
+    - prometheus
+    - grafana

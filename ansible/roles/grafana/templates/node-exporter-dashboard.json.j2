@@ -1,0 +1,83 @@
+{
+  "dashboard": {
+    "title": "Node Exporter - Servidor Web Nginx",
+    "tags": ["node-exporter", "nginx", "dataexplorer"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "CPU Usage",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "100 - (avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\", instance=\"webserver\"}[5m])) * 100)",
+            "legendFormat": "CPU Usage %"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Memory Usage",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+        "targets": [
+          {
+            "expr": "100 * (1 - ((node_memory_MemAvailable_bytes{instance=\"webserver\"} or node_memory_MemFree_bytes{instance=\"webserver\"}) / node_memory_MemTotal_bytes{instance=\"webserver\"}))",
+            "legendFormat": "Memory Usage %"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Network Traffic",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+        "targets": [
+          {
+            "expr": "rate(node_network_receive_bytes_total{instance=\"webserver\", device!=\"lo\"}[5m])",
+            "legendFormat": "Received {% raw %}{{device}}{% endraw %}"
+          },
+          {
+            "expr": "rate(node_network_transmit_bytes_total{instance=\"webserver\", device!=\"lo\"}[5m])",
+            "legendFormat": "Transmitted {% raw %}{{device}}{% endraw %}"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Disk Usage",
+        "type": "gauge",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+        "targets": [
+          {
+            "expr": "100 - ((node_filesystem_avail_bytes{instance=\"webserver\", mountpoint=\"/\", fstype!=\"rootfs\"} * 100) / node_filesystem_size_bytes{instance=\"webserver\", mountpoint=\"/\", fstype!=\"rootfs\"})",
+            "legendFormat": "Disk Usage %"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "System Load",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 16},
+        "targets": [
+          {
+            "expr": "node_load1{instance=\"webserver\"}",
+            "legendFormat": "Load 1m"
+          },
+          {
+            "expr": "node_load5{instance=\"webserver\"}",
+            "legendFormat": "Load 5m"
+          },
+          {
+            "expr": "node_load15{instance=\"webserver\"}",
+            "legendFormat": "Load 15m"
+          }
+        ]
+      }
+    ],
+    "schemaVersion": 16,
+    "version": 0
+  }
+}

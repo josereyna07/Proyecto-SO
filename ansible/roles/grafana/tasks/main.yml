@@ -1,0 +1,82 @@
+---
+- name: Instalar dependencias
+  apt:
+    name:
+      - apt-transport-https
+      - software-properties-common
+      - wget
+    state: present
+
+- name: Agregar clave GPG de Grafana
+  apt_key:
+    url: https://apt.grafana.com/gpg.key
+    state: present
+
+- name: Agregar repositorio de Grafana
+  apt_repository:
+    repo: deb https://apt.grafana.com stable main
+    state: present
+    filename: grafana
+
+- name: Actualizar cache de apt
+  apt:
+    update_cache: yes
+
+- name: Instalar Grafana
+  apt:
+    name: grafana
+    state: present
+
+- name: Crear directorio de provisioning para datasources
+  file:
+    path: /etc/grafana/provisioning/datasources
+    state: directory
+    owner: grafana
+    group: grafana
+    mode: '0755'
+
+- name: Crear directorio de provisioning para dashboards
+  file:
+    path: /etc/grafana/provisioning/dashboards
+    state: directory
+    owner: grafana
+    group: grafana
+    mode: '0755'
+
+- name: Configurar datasource de Prometheus
+  template:
+    src: prometheus-datasource.yml.j2
+    dest: /etc/grafana/provisioning/datasources/prometheus.yml
+    owner: grafana
+    group: grafana
+    mode: '0644'
+
+- name: Configurar provisioning de dashboards
+  template:
+    src: dashboard-provider.yml.j2
+    dest: /etc/grafana/provisioning/dashboards/default.yml
+    owner: grafana
+    group: grafana
+    mode: '0644'
+
+- name: Crear directorio para dashboards
+  file:
+    path: /var/lib/grafana/dashboards
+    state: directory
+    owner: grafana
+    group: grafana
+    mode: '0755'
+
+- name: Copiar dashboard de Node Exporter
+  template:
+    src: node-exporter-dashboard.json.j2
+    dest: /var/lib/grafana/dashboards/node-exporter.json
+    owner: grafana
+    group: grafana
+    mode: '0644'
+
+- name: Iniciar y habilitar Grafana
+  service:
+    name: grafana-server
+    state: started
+    enabled: yes

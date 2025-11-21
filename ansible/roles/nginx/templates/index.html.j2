@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataExplorer - Servidor Web</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        h1 { text-align: center; }
+        .info { background: rgba(255, 255, 255, 0.2); padding: 15px; border-radius: 5px; margin: 10px 0; }
+        .status { color: #4ade80; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 DataExplorer</h1>
+        <h2>Servidor Web Nginx - Proyecto de Monitoreo</h2>
+        <div class="info">
+            <p><strong>Estado:</strong> <span class="status">✓ Operativo</span></p>
+            <p><strong>Servidor:</strong> {{ ansible_hostname }}</p>
+            <p><strong>IP:</strong> {{ ansible_default_ipv4.address }}</p>
+            <p><strong>Sistema:</strong> {{ ansible_distribution }} {{ ansible_distribution_version }}</p>
+        </div>
+        <div class="info">
+            <h3>Endpoints disponibles:</h3>
+            <ul>
+                <li><strong>Servidor Web:</strong> http://192.168.56.10 o http://localhost:8080</li>
+                <li><strong>Métricas Node Exporter:</strong> http://192.168.56.10:9100/metrics</li>
+                <li><strong>Nginx Status:</strong> http://192.168.56.10/nginx_status</li>
+            </ul>
+        </div>
+        <div class="info">
+            <h3>Monitoreo:</h3>
+            <ul>
+                <li><strong>Prometheus:</strong> http://192.168.56.11:9090 o http://localhost:9090</li>
+                <li><strong>Grafana:</strong> http://192.168.56.11:3000 o http://localhost:3000</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
