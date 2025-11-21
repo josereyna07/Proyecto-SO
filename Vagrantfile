@@ -2,12 +2,12 @@ Vagrant.configure("2") do |config|
   config.vbguest.auto_update = false if Vagrant.has_plugin?("vagrant-vbguest")
   config.vm.synced_folder ".", "/vagrant", type: "virtualbox"
   
-  config.vm.boot_timeout = 900
-  config.ssh.insert_key = false
+  config.vm.boot_timeout = 600
   config.vm.box_check_update = false
   
-  config.vm.define "webserver" do |web|
-    web.vm.box = "ubuntu/focal64"
+  # Primera VM: Servidor Web con Nginx
+  config.vm.define "webserver", primary: true do |web|
+    web.vm.box = "bento/ubuntu-20.04"
     web.vm.hostname = "webserver"
     
     web.vm.network "private_network", ip: "192.168.56.10"
@@ -18,11 +18,8 @@ Vagrant.configure("2") do |config|
       vb.name = "DataExplorer-WebServer"
       vb.memory = "1024"
       vb.cpus = 2
-      vb.gui = false
       vb.customize ["modifyvm", :id, "--natdnshostresolver1", "on"]
       vb.customize ["modifyvm", :id, "--natdnsproxy1", "on"]
-      vb.customize ["modifyvm", :id, "--uart1", "0x3F8", "4"]
-      vb.customize ["modifyvm", :id, "--uartmode1", "file", File::NULL]
     end
     
     web.vm.provision "shell", inline: <<-SHELL
@@ -39,11 +36,12 @@ Vagrant.configure("2") do |config|
     end
   end
 
-  config.vm.define "monitoring" do |mon|
-    mon.vm.box = "ubuntu/focal64"
+  # Segunda VM: Servidor de Monitoreo con Prometheus y Grafana
+  config.vm.define "monitoring", autostart: false do |mon|
+    mon.vm.box = "generic/ubuntu2004"
     mon.vm.hostname = "monitoring"
     
-    mon.vm.network "private_network", ip: "192.168.56.11"
+    mon.vm.network "private_network", ip: "192.168.56.20"
     mon.vm.network "forwarded_port", guest: 9090, host: 9090
     mon.vm.network "forwarded_port", guest: 3000, host: 3000
     
@@ -51,11 +49,8 @@ Vagrant.configure("2") do |config|
       vb.name = "DataExplorer-Monitoring"
       vb.memory = "2048"
       vb.cpus = 2
-      vb.gui = false
       vb.customize ["modifyvm", :id, "--natdnshostresolver1", "on"]
       vb.customize ["modifyvm", :id, "--natdnsproxy1", "on"]
-      vb.customize ["modifyvm", :id, "--uart1", "0x3F8", "4"]
-      vb.customize ["modifyvm", :id, "--uartmode1", "file", File::NULL]
     end
     
     mon.vm.provision "shell", inline: <<-SHELL
